@@ -179,6 +179,10 @@ func GetStompConnection(session *StompSession) (*stomp.Conn, error) {
 
 	conn := netConn
 	var opts []func(*stomp.Conn) error
+	// ActiveMQ sends its first heart-beat after twice the agreed 60 s, and
+	// go-stomp closes the connection after 65 s without one. Wait longer, so an
+	// idle connection at a quiet site stays open.
+	opts = append(opts, stomp.ConnOpt.HeartBeatGracePeriodMultiplier(2.5))
 	if session.cert != nil {
 		serverName := session.serverName
 		if serverName == "" {
